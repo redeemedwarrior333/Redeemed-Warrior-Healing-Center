@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Warrior Woman</string>
+    <string name="center_title">Warrior Woman\'s Inner Healing Center</string>
+    <string name="powered_by">A division of Redeemed Warrior</string>
+    <string name="tagline">Healing isn\'t becoming who you were before. It\'s discovering who you were always meant to be.</string>
+    <string name="welcome_headline">WELCOME HOME, WARRIOR.</string>
+    <string name="welcome_body">You don\'t have to have everything figured out today. You don\'t have to pretend you\'re okay. You are allowed to heal at your own pace.</string>
+    <string name="begin_journey_cta">BEGIN MY HEALING JOURNEY</string>
+    <string name="ohana_motto">More than a community. We\'re family. No woman gets left behind.</string>
+    <string name="redeemed_motto">Redeemed by Grace. Strengthened by Purpose. Built to Rise.</string>
+    <string name="crisis_notice">If you are in immediate danger or experiencing thoughts of self-harm, please call or text 988 (US) or call 911 right away.</string>
+</resources>

@@ -1,0 +1,447 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL PRIMITIVE HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        ('email' in request.auth.token &&
+         request.auth.token.email == 'godsredeemedwarrior@gmail.com' &&
+         request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTier(tier) {
+      return tier in ['FREE_WARRIOR', 'WARRIOR_PLUS', 'WARRIOR_ELITE'];
+    }
+
+    // --- ENTITY VALIDATION HELPERS ---
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+             data.focusAreas is list && data.focusAreas.size() <= 10 &&
+             (data.focusAreas.size() == 0 || data.focusAreas[0] is string) &&
+             data.personalGoal is string && data.personalGoal.size() <= 300 &&
+             data.faithContentEnabled is bool &&
+             data.aiMemoryConsent is bool &&
+             data.notificationsEnabled is bool &&
+             data.onboardingCompleted is bool &&
+             isValidTier(data.subscriptionTier);
+    }
+
+    function isValidJournalEntry(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.category in ['CHECK_IN', 'GRATITUDE', 'PRAYER', 'REFLECTION', 'TRIGGER', 'BOUNDARY', 'AFFIRMATION', 'MILESTONE'] &&
+             data.title is string && data.title.size() <= 120 &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 5000 &&
+             data.mood is string && data.mood.size() <= 40 &&
+             data.moodIntensity is int && data.moodIntensity >= 1 && data.moodIntensity <= 5 &&
+             (!('gratitudeNote' in data) || (data.gratitudeNote is string && data.gratitudeNote.size() <= 500)) &&
+             (!('triggerNote' in data) || (data.triggerNote is string && data.triggerNote.size() <= 500)) &&
+             (!('boundaryNote' in data) || (data.boundaryNote is string && data.boundaryNote.size() <= 500));
+    }
+
+    function isValidCourseProgress(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.courseId is string && data.courseId.size() >= 1 && data.courseId.size() <= 64 &&
+             data.completedLessonIds is list && data.completedLessonIds.size() <= 50 &&
+             (data.completedLessonIds.size() == 0 || data.completedLessonIds[0] is string) &&
+             data.lastLessonId is string && data.lastLessonId.size() <= 64 &&
+             data.lastQuizScore is int && data.lastQuizScore >= 0 && data.lastQuizScore <= 100 &&
+             data.reflectionNotes is string && data.reflectionNotes.size() <= 3000;
+    }
+
+    function isValidAiMessage(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.toolId is string && data.toolId.size() >= 1 && data.toolId.size() <= 40 &&
+             data.sender in ['USER', 'WARRIOR_AI'] &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 8000 &&
+             data.safetyFlagged is bool;
+    }
+
+    function isValidBlockedUser(data) {
+      return data.blockedUserId is string && data.blockedUserId.size() >= 1 && data.blockedUserId.size() <= 128;
+    }
+
+    function isValidCourse(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.subtitle is string && data.subtitle.size() <= 240 &&
+             data.description is string && data.description.size() >= 1 && data.description.size() <= 1500 &&
+             data.orderIndex is int && data.orderIndex >= 0 && data.orderIndex <= 100 &&
+             isValidTier(data.requiredTier) &&
+             data.published is bool;
+    }
+
+    function isValidCourseLesson(data) {
+      return data.courseId is string && data.courseId.size() >= 1 && data.courseId.size() <= 64 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.summary is string && data.summary.size() <= 500 &&
+             data.teachingText is string && data.teachingText.size() >= 1 && data.teachingText.size() <= 8000 &&
+             data.videoTitle is string && data.videoTitle.size() <= 120 &&
+             data.activityPrompt is string && data.activityPrompt.size() <= 1000 &&
+             data.reflectionQuestion is string && data.reflectionQuestion.size() <= 1000 &&
+             data.worksheetPrompt is string && data.worksheetPrompt.size() <= 1000 &&
+             data.quizQuestion is string && data.quizQuestion.size() <= 500 &&
+             data.quizOptions is list && data.quizOptions.size() <= 6 &&
+             (data.quizOptions.size() == 0 || data.quizOptions[0] is string) &&
+             data.quizCorrectIndex is int && data.quizCorrectIndex >= 0 && data.quizCorrectIndex <= 5 &&
+             data.orderIndex is int && data.orderIndex >= 0 && data.orderIndex <= 100 &&
+             data.published is bool;
+    }
+
+    function isValidCommunityPost(data) {
+      return data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+             data.authorDisplayName is string && data.authorDisplayName.size() >= 1 && data.authorDisplayName.size() <= 60 &&
+             data.anonymousPost is bool &&
+             data.board in ['ENCOURAGEMENT', 'PRAYER', 'STORIES', 'MILESTONES', 'DISCUSSION'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 2000 &&
+             data.status in ['ACTIVE', 'HIDDEN'] &&
+             data.heartCount is int && data.heartCount >= 0 && data.heartCount <= 1000000;
+    }
+
+    function isValidCommunityReport(data) {
+      return data.postId is string && data.postId.size() >= 1 && data.postId.size() <= 128 &&
+             data.reporterId is string && data.reporterId.size() >= 1 && data.reporterId.size() <= 128 &&
+             data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 400 &&
+             data.status in ['OPEN', 'RESOLVED'];
+    }
+
+    function isOptionalPayPalUrl(url) {
+      return url is string && url.size() <= 400 && (
+        url == '' ||
+        url.matches('^https://(www\\.)?(sandbox\\.)?paypal\\.(com|me)/.*$')
+      );
+    }
+
+    function isValidAppSettings(data) {
+      return data.warriorPlusMonthlyPrice is number && data.warriorPlusMonthlyPrice >= 0 && data.warriorPlusMonthlyPrice <= 999 &&
+             data.warriorEliteMonthlyPrice is number && data.warriorEliteMonthlyPrice >= 0 && data.warriorEliteMonthlyPrice <= 999 &&
+             data.paymentsActive is bool &&
+             (!('paypalBusinessHandle' in data) || (data.paypalBusinessHandle is string && data.paypalBusinessHandle.size() <= 120)) &&
+             (!('paypalPlusCheckoutUrl' in data) || isOptionalPayPalUrl(data.paypalPlusCheckoutUrl)) &&
+             (!('paypalEliteCheckoutUrl' in data) || isOptionalPayPalUrl(data.paypalEliteCheckoutUrl)) &&
+             (!('paypalManageUrl' in data) || isOptionalPayPalUrl(data.paypalManageUrl)) &&
+             data.aiSystemToneNote is string && data.aiSystemToneNote.size() <= 500 &&
+             data.dailyWelcomeBanner is string && data.dailyWelcomeBanner.size() <= 300;
+    }
+
+    function isValidBillingRequest(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.userEmail is string && data.userEmail.size() <= 120 &&
+             data.userDisplayName is string && data.userDisplayName.size() >= 1 && data.userDisplayName.size() <= 80 &&
+             data.requestedTier in ['WARRIOR_PLUS', 'WARRIOR_ELITE'] &&
+             data.paypalReference is string && data.paypalReference.size() >= 3 && data.paypalReference.size() <= 120 &&
+             data.amountUsd is number && data.amountUsd >= 0 && data.amountUsd <= 999 &&
+             data.status in ['PENDING', 'APPROVED', 'DECLINED'] &&
+             data.adminNote is string && data.adminNote.size() <= 300;
+    }
+
+    // --- ADMINS ---
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && request.auth.uid == adminId;
+    }
+
+    // --- USER PROFILES & PRIVATE DATA ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().subscriptionTier == 'FREE_WARRIOR' &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'focusAreas', 'personalGoal', 'faithContentEnabled', 'aiMemoryConsent', 'notificationsEnabled', 'onboardingCompleted', 'subscriptionTier', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'focusAreas', 'personalGoal', 'faithContentEnabled', 'aiMemoryConsent', 'notificationsEnabled', 'onboardingCompleted', 'subscriptionTier', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time && (
+                         (isOwner(userId) &&
+                          incoming().subscriptionTier == existing().subscriptionTier &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'focusAreas', 'personalGoal', 'faithContentEnabled', 'aiMemoryConsent', 'notificationsEnabled', 'onboardingCompleted', 'updatedAt'])) ||
+                         (isAdmin() &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['subscriptionTier', 'updatedAt']))
+                       );
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // Private Healing Journal (Strictly Owner Only - zero admin or third-party access)
+      match /journal_entries/{entryId} {
+        allow get: if isValidId(entryId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isValidId(entryId) &&
+                         isOwner(userId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'category', 'title', 'content', 'mood', 'moodIntensity', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'category', 'title', 'content', 'mood', 'moodIntensity', 'gratitudeNote', 'triggerNote', 'boundaryNote', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidJournalEntry(incoming());
+
+        allow update: if isValidId(entryId) &&
+                         isOwner(userId) &&
+                         isValidJournalEntry(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['category', 'title', 'content', 'mood', 'moodIntensity', 'gratitudeNote', 'triggerNote', 'boundaryNote', 'updatedAt']);
+
+        allow delete: if isValidId(entryId) && isOwner(userId);
+      }
+
+      // Saved Course Progress
+      match /course_progress/{courseId} {
+        allow get: if isValidId(courseId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isValidId(courseId) &&
+                         isOwner(userId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().courseId == courseId &&
+                         incoming().keys().hasAll(['userId', 'courseId', 'completedLessonIds', 'lastLessonId', 'lastQuizScore', 'reflectionNotes', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'courseId', 'completedLessonIds', 'lastLessonId', 'lastQuizScore', 'reflectionNotes', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidCourseProgress(incoming());
+
+        allow update: if isValidId(courseId) &&
+                         isOwner(userId) &&
+                         isValidCourseProgress(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().courseId == existing().courseId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['completedLessonIds', 'lastLessonId', 'lastQuizScore', 'reflectionNotes', 'updatedAt']);
+
+        allow delete: if isValidId(courseId) && isOwner(userId);
+      }
+
+      // Saved Warrior Within AI Messages (user-controlled)
+      match /ai_messages/{messageId} {
+        allow get: if isValidId(messageId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isValidId(messageId) &&
+                         isOwner(userId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'toolId', 'sender', 'text', 'safetyFlagged', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'toolId', 'sender', 'text', 'safetyFlagged', 'createdAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         isValidAiMessage(incoming());
+
+        allow delete: if isValidId(messageId) && isOwner(userId);
+      }
+
+      // Blocked Ohana Users
+      match /blocked_users/{blockedUserId} {
+        allow get: if isValidId(blockedUserId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isValidId(blockedUserId) &&
+                         isOwner(userId) &&
+                         incoming().blockedUserId == blockedUserId &&
+                         incoming().keys().hasAll(['blockedUserId', 'createdAt']) &&
+                         incoming().keys().hasOnly(['blockedUserId', 'createdAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         isValidBlockedUser(incoming());
+
+        allow delete: if isValidId(blockedUserId) && isOwner(userId);
+      }
+    }
+
+    // --- HEALING ACADEMY COURSES ---
+    match /courses/{courseId} {
+      allow get: if isValidId(courseId) && isSignedIn() && (existing().published == true || isAdmin());
+      allow list: if isSignedIn() && (existing().published == true || isAdmin());
+
+      allow create: if isValidId(courseId) &&
+                       isAdmin() &&
+                       incoming().keys().hasAll(['title', 'subtitle', 'description', 'orderIndex', 'requiredTier', 'published', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['title', 'subtitle', 'description', 'orderIndex', 'requiredTier', 'published', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidCourse(incoming());
+
+      allow update: if isValidId(courseId) &&
+                       isAdmin() &&
+                       isValidCourse(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subtitle', 'description', 'orderIndex', 'requiredTier', 'published', 'updatedAt']);
+
+      allow delete: if isValidId(courseId) && isAdmin();
+
+      match /lessons/{lessonId} {
+        allow get: if isValidId(lessonId) && isSignedIn() && (existing().published == true || isAdmin());
+        allow list: if isSignedIn() && (existing().published == true || isAdmin());
+
+        allow create: if isValidId(lessonId) &&
+                         isAdmin() &&
+                         incoming().courseId == courseId &&
+                         incoming().keys().hasAll(['courseId', 'title', 'summary', 'teachingText', 'videoTitle', 'activityPrompt', 'reflectionQuestion', 'worksheetPrompt', 'quizQuestion', 'quizOptions', 'quizCorrectIndex', 'orderIndex', 'published', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['courseId', 'title', 'summary', 'teachingText', 'videoTitle', 'activityPrompt', 'reflectionQuestion', 'worksheetPrompt', 'quizQuestion', 'quizOptions', 'quizCorrectIndex', 'orderIndex', 'published', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidCourseLesson(incoming());
+
+        allow update: if isValidId(lessonId) &&
+                         isAdmin() &&
+                         isValidCourseLesson(incoming()) &&
+                         incoming().courseId == existing().courseId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'summary', 'teachingText', 'videoTitle', 'activityPrompt', 'reflectionQuestion', 'worksheetPrompt', 'quizQuestion', 'quizOptions', 'quizCorrectIndex', 'orderIndex', 'published', 'updatedAt']);
+
+        allow delete: if isValidId(lessonId) && isAdmin();
+      }
+    }
+
+    // --- WARRIOR WOMEN OHANA COMMUNITY ---
+    match /community_posts/{postId} {
+      allow get: if isValidId(postId) && isSignedIn() && (existing().status == 'ACTIVE' || existing().authorId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().status == 'ACTIVE' || existing().authorId == request.auth.uid || isAdmin());
+
+      allow create: if isValidId(postId) &&
+                       isSignedIn() &&
+                       incoming().authorId == request.auth.uid &&
+                       incoming().status == 'ACTIVE' &&
+                       incoming().heartCount == 0 &&
+                       incoming().keys().hasAll(['authorId', 'authorDisplayName', 'anonymousPost', 'board', 'title', 'content', 'status', 'heartCount', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['authorId', 'authorDisplayName', 'anonymousPost', 'board', 'title', 'content', 'status', 'heartCount', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidCommunityPost(incoming());
+
+      allow update: if isValidId(postId) &&
+                       isSignedIn() &&
+                       isValidCommunityPost(incoming()) &&
+                       incoming().authorId == existing().authorId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time && (
+                         (isAdmin() &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+                         (existing().authorId == request.auth.uid &&
+                          existing().status == 'ACTIVE' &&
+                          incoming().status == 'ACTIVE' &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'board', 'anonymousPost', 'authorDisplayName', 'updatedAt'])) ||
+                         (existing().status == 'ACTIVE' &&
+                          incoming().status == 'ACTIVE' &&
+                          incoming().heartCount == existing().heartCount + 1 &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['heartCount', 'updatedAt']))
+                       );
+
+      allow delete: if isValidId(postId) && isSignedIn() && (existing().authorId == request.auth.uid || isAdmin());
+    }
+
+    // --- OHANA MODERATION REPORTS ---
+    match /community_reports/{reportId} {
+      allow get: if isValidId(reportId) && (isAdmin() || (isSignedIn() && existing().reporterId == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && existing().reporterId == request.auth.uid);
+
+      allow create: if isValidId(reportId) &&
+                       isSignedIn() &&
+                       incoming().reporterId == request.auth.uid &&
+                       incoming().status == 'OPEN' &&
+                       incoming().keys().hasAll(['postId', 'reporterId', 'reason', 'status', 'createdAt']) &&
+                       incoming().keys().hasOnly(['postId', 'reporterId', 'reason', 'status', 'createdAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       isValidCommunityReport(incoming());
+
+      allow update: if isValidId(reportId) &&
+                       isAdmin() &&
+                       isValidCommunityReport(incoming()) &&
+                       incoming().reporterId == existing().reporterId &&
+                       incoming().postId == existing().postId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+
+      allow delete: if isValidId(reportId) && isAdmin();
+    }
+
+    // --- OWNER APP CONFIGURATION ---
+    match /app_config/{settingId} {
+      allow get: if isSignedIn() && settingId == 'settings';
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+                       settingId == 'settings' &&
+                       incoming().keys().hasAll(['warriorPlusMonthlyPrice', 'warriorEliteMonthlyPrice', 'paymentsActive', 'aiSystemToneNote', 'dailyWelcomeBanner', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['warriorPlusMonthlyPrice', 'warriorEliteMonthlyPrice', 'paymentsActive', 'paypalBusinessHandle', 'paypalPlusCheckoutUrl', 'paypalEliteCheckoutUrl', 'paypalManageUrl', 'aiSystemToneNote', 'dailyWelcomeBanner', 'updatedAt']) &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidAppSettings(incoming());
+
+      allow update: if isAdmin() &&
+                       settingId == 'settings' &&
+                       isValidAppSettings(incoming()) &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['warriorPlusMonthlyPrice', 'warriorEliteMonthlyPrice', 'paymentsActive', 'paypalBusinessHandle', 'paypalPlusCheckoutUrl', 'paypalEliteCheckoutUrl', 'paypalManageUrl', 'aiSystemToneNote', 'dailyWelcomeBanner', 'updatedAt']);
+    }
+
+    // --- PAYPAL BILLING VERIFICATION QUEUE ---
+    match /billing_requests/{requestId} {
+      allow get: if isValidId(requestId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
+
+      allow create: if isValidId(requestId) &&
+                       isSignedIn() &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'PENDING' &&
+                       incoming().adminNote == '' &&
+                       incoming().keys().hasAll(['userId', 'userEmail', 'userDisplayName', 'requestedTier', 'paypalReference', 'amountUsd', 'status', 'adminNote', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'userEmail', 'userDisplayName', 'requestedTier', 'paypalReference', 'amountUsd', 'status', 'adminNote', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidBillingRequest(incoming());
+
+      allow update: if isValidId(requestId) &&
+                       isAdmin() &&
+                       isValidBillingRequest(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().requestedTier == existing().requestedTier &&
+                       incoming().paypalReference == existing().paypalReference &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
+
+      allow delete: if isValidId(requestId) && (
+                       isAdmin() ||
+                       (isSignedIn() && existing().userId == request.auth.uid && existing().status == 'PENDING')
+                    );
+    }
+  }
+}

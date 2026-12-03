@@ -1,0 +1,6 @@
+{
+  "name": "Warrior Woman",
+  "description": "Warrior Woman's Inner Healing Center powered by Redeemed Warrior — an emotional wellness sanctuary with The Warrior Within AI, specialized healing tools, structured academy courses, private journal, and Warrior Women Ohana community.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
