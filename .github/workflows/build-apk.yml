@@ -1,1 +1,97 @@
-bmFtZTogQnVpbGQgRGVidWcgQVBLCgpvbjoKICBwdXNoOgogICAgYnJhbmNoZXM6IFsgbWFpbiBdCiAgd29ya2Zsb3dfZGlzcGF0Y2g6CgpwZXJtaXNzaW9uczoKICBjb250ZW50czogd3JpdGUKCmpvYnM6CiAgYnVpbGQ6CiAgICBydW5zLW9uOiB1YnVudHUtbGF0ZXN0CiAgICBzdGVwczoKICAgICAgLSBuYW1lOiBDaGVja291dAogICAgICAgIHVzZXM6IGFjdGlvbnMvY2hlY2tvdXRAdjQKCiAgICAgIC0gbmFtZTogU2V0IHVwIEphdmEgMjEKICAgICAgICB1c2VzOiBhY3Rpb25zL3NldHVwLWphdmFAdjQKICAgICAgICB3aXRoOgogICAgICAgICAgZGlzdHJpYnV0aW9uOiB0ZW11cmluCiAgICAgICAgICBqYXZhLXZlcnNpb246ICIyMSIKCiAgICAgIC0gbmFtZTogU2V0IHVwIEdyYWRsZQogICAgICAgIHVzZXM6IGdyYWRsZS9hY3Rpb25zL3NldHVwLWdyYWRsZUB2NAogICAgICAgIHdpdGg6CiAgICAgICAgICBncmFkbGUtdmVyc2lvbjogJzkuMy4xJwoKICAgICAgLSBuYW1lOiBJbnN0YWxsIEFuZHJvaWQgcGxhdGZvcm0gMzYuMQogICAgICAgIHJ1bjogeWVzIHwgc2RrbWFuYWdlciAicGxhdGZvcm1zO2FuZHJvaWQtMzYuMSIgPiAvZGV2L251bGwgfHwgdHJ1ZQoKICAgICAgLSBuYW1lOiBFbnN1cmUgZ29vZ2xlLXNlcnZpY2VzLmpzb24gaW4gYXBwIG1vZHVsZQogICAgICAgIHJ1bjogfAogICAgICAgICAgaWYgWyAhIC1mIGdvb2dsZS1zZXJ2aWNlcy5qc29uIF07IHRoZW4KICAgICAgICAgICAgZWNobyAiRVJST1I6IGdvb2dsZS1zZXJ2aWNlcy5qc29uIG1pc3NpbmcgaW4gcmVwbyByb290IjsgZXhpdCAxCiAgICAgICAgICBmaQogICAgICAgICAgY3AgLWYgZ29vZ2xlLXNlcnZpY2VzLmpzb24gYXBwL2dvb2dsZS1zZXJ2aWNlcy5qc29uCgogICAgICAtIG5hbWU6IENyZWF0ZSBkZWJ1ZyBrZXlzdG9yZSAob25seSBpZiBub3QgY29tbWl0dGVkKQogICAgICAgIHJ1bjogfAogICAgICAgICAgaWYgWyAhIC1mIGRlYnVnLmtleXN0b3JlIF07IHRoZW4KICAgICAgICAgICAga2V5dG9vbCAtZ2Vua2V5cGFpciAtdiBcCiAgICAgICAgICAgICAgLWtleXN0b3JlIGRlYnVnLmtleXN0b3JlIFwKICAgICAgICAgICAgICAtc3RvcmVwYXNzIGFuZHJvaWQgLWtleXBhc3MgYW5kcm9pZCBcCiAgICAgICAgICAgICAgLWFsaWFzIGFuZHJvaWRkZWJ1Z2tleSAta2V5YWxnIFJTQSAta2V5c2l6ZSAyMDQ4IFwKICAgICAgICAgICAgICAtdmFsaWRpdHkgMTAwMDAgXAogICAgICAgICAgICAgIC1kbmFtZSAiQ049QW5kcm9pZCBEZWJ1ZyxPPUFuZHJvaWQsQz1VUyIKICAgICAgICAgIGZpCgogICAgICAtIG5hbWU6IFByaW50IHNpZ25pbmcgY2VydGlmaWNhdGUgZmluZ2VycHJpbnRzCiAgICAgICAgcnVuOiB8CiAgICAgICAgICBlY2hvICI9PT09IFJlZ2lzdGVyIHRoZXNlIGZpbmdlcnByaW50cyBpbiBGaXJlYmFzZSBjb25zb2xlID09PT0iCiAgICAgICAgICBlY2hvICJGaXJlYmFzZSBQcm9qZWN0IFNldHRpbmdzIC0+IFlvdXIgYXBwcyAtPiBjb20uYWlzdHVkaW8ud2FycmlvcmhlYWxpbmcucndxa214IChIZWFsaW5nIENlbnRlcikgLT4gQWRkIGZpbmdlcnByaW50IgogICAgICAgICAga2V5dG9vbCAtbGlzdCAtdiAta2V5c3RvcmUgZGVidWcua2V5c3RvcmUgLXN0b3JlcGFzcyBhbmRyb2lkIC1hbGlhcyBhbmRyb2lkZGVidWdrZXkgfCBncmVwIC1FICJTSEExOnxTSEEyNTY6IgoKICAgICAgLSBuYW1lOiBCdWlsZCBkZWJ1ZyBBUEsKICAgICAgICBydW46IHwKICAgICAgICAgIHNldCAtbyBwaXBlZmFpbAogICAgICAgICAgZ3JhZGxlIGFzc2VtYmxlRGVidWcgLS1uby1kYWVtb24gLS1zdGFja3RyYWNlIDI+JjEgfCB0ZWUgYnVpbGQtbG9nLnR4dAoKICAgICAgLSBuYW1lOiBDb21taXQgc3RhYmxlIGRlYnVnIGtleXN0b3JlIHNvIGZ1dHVyZSBidWlsZHMgdXNlIHRoZSBzYW1lIGtleQogICAgICAgIGlmOiBzdWNjZXNzKCkKICAgICAgICBlbnY6CiAgICAgICAgICBHSVRIVUJfVE9LRU46ICR7eyBzZWNyZXRzLkdJVEhVQl9UT0tFTiB9fQogICAgICAgIHJ1bjogfAogICAgICAgICAgaWYgISBnaXQgbHMtZmlsZXMgLS1lcnJvci11bm1hdGNoIGRlYnVnLmtleXN0b3JlID4vZGV2L251bGwgMj4mMTsgdGhlbgogICAgICAgICAgICBnaXQgY29uZmlnIHVzZXIubmFtZSAiZ2l0aHViLWFjdGlvbnNbYm90XSIKICAgICAgICAgICAgZ2l0IGNvbmZpZyB1c2VyLmVtYWlsICI0MTg5ODI4MitnaXRodWItYWN0aW9uc1tib3RdQHVzZXJzLm5vcmVwbHkuZ2l0aHViLmNvbSIKICAgICAgICAgICAgZ2l0IHJlbW90ZSBzZXQtdXJsIG9yaWdpbiAiaHR0cHM6Ly94LWFjY2Vzcy10b2tlbjoke0dJVEhVQl9UT0tFTn1AZ2l0aHViLmNvbS8ke0dJVEhVQl9SRVBPU0lUT1JZfS5naXQiCiAgICAgICAgICAgIGdpdCBhZGQgLWYgZGVidWcua2V5c3RvcmUKICAgICAgICAgICAgZ2l0IGNvbW1pdCAtbSAiUGluIHN0YWJsZSBDSSBkZWJ1ZyBrZXlzdG9yZSBzbyBGaXJlYmFzZSBzaWduLWluIHdvcmtzIgogICAgICAgICAgICBnaXQgcHVzaCBvcmlnaW4gSEVBRDptYWluCiAgICAgICAgICBlbHNlCiAgICAgICAgICAgIGVjaG8gImRlYnVnLmtleXN0b3JlIGFscmVhZHkgY29tbWl0dGVkLCBrZWVwaW5nIGV4aXN0aW5nIGtleS4iCiAgICAgICAgICBmaQoKICAgICAgLSBuYW1lOiBFbWl0IGVycm9ycyBhcyBhbm5vdGF0aW9ucwogICAgICAgIGlmOiBmYWlsdXJlKCkKICAgICAgICBydW46IHwKICAgICAgICAgIGdyZXAgLUUgIihlcnJvcjp8Q2F1c2VkIGJ5fEZBSUxVUkV8VW5yZXNvbHZlZCkiIGJ1aWxkLWxvZy50eHQgfCBoZWFkIC00MCB8IHdoaWxlIElGUz0gcmVhZCAtciBsaW5lOyBkbwogICAgICAgICAgICBlY2hvICI6OmVycm9yOjokbGluZSIKICAgICAgICAgIGRvbmUKCiAgICAgIC0gbmFtZTogVXBsb2FkIGJ1aWxkIGxvZwogICAgICAgIGlmOiBhbHdheXMoKQogICAgICAgIHVzZXM6IGFjdGlvbnMvdXBsb2FkLWFydGlmYWN0QHY0CiAgICAgICAgd2l0aDoKICAgICAgICAgIG5hbWU6IGdyYWRsZS1idWlsZC1sb2cKICAgICAgICAgIHBhdGg6IGJ1aWxkLWxvZy50eHQKCiAgICAgIC0gbmFtZTogVXBsb2FkIEFQSyBhcnRpZmFjdAogICAgICAgIGlmOiBzdWNjZXNzKCkKICAgICAgICB1c2VzOiBhY3Rpb25zL3VwbG9hZC1hcnRpZmFjdEB2NAogICAgICAgIHdpdGg6CiAgICAgICAgICBuYW1lOiB3YXJyaW9yLWhlYWxpbmctY2VudGVyLWRlYnVnLWFwawogICAgICAgICAgcGF0aDogYXBwL2J1aWxkL291dHB1dHMvYXBrL2RlYnVnLyouYXBrCiAgICAgICAgICBpZi1uby1maWxlcy1mb3VuZDogZXJyb3IK
+name: Build Debug APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+
+      - name: Install Android platform 36.1
+        run: yes | sdkmanager "platforms;android-36.1" > /dev/null || true
+
+      - name: Ensure google-services.json in app module
+        run: |
+          if [ ! -f google-services.json ]; then
+            echo "ERROR: google-services.json missing in repo root"; exit 1
+          fi
+          cp -f google-services.json app/google-services.json
+
+      - name: Create debug keystore (only if not committed)
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Print signing certificate fingerprints
+        run: |
+          echo "==== Register these fingerprints in Firebase console ===="
+          echo "Firebase Project Settings -> Your apps -> com.aistudio.warriorhealing.rwqkmx (Healing Center) -> Add fingerprint"
+          keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey | grep -E "SHA1:|SHA256:"
+
+      - name: Build debug APK
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build-log.txt
+
+      - name: Commit stable debug keystore so future builds use the same key
+        if: success()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! git ls-files --error-unmatch debug.keystore >/dev/null 2>&1; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+            git add -f debug.keystore
+            git commit -m "Pin stable CI debug keystore so Firebase sign-in works"
+            git push origin HEAD:main
+          else
+            echo "debug.keystore already committed, keeping existing key."
+          fi
+
+      - name: Emit errors as annotations
+        if: failure()
+        run: |
+          grep -E "(error:|Caused by:|FAILURE|Unresolved)" build-log.txt | head -40 | while IFS= read -r line; do
+            echo "::error::$line"
+          done
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-build-log
+          path: build-log.txt
+
+      - name: Upload APK artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: warrior-healing-center-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
